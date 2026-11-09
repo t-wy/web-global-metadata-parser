@@ -73,24 +73,39 @@
 		</script>
 		<script src="../byte_reader.js"></script>
 		<script src="global-metadata.js"></script>
+		<script src="../aes.js"></script>
+		<script src="global-metadata-decryptor.js"></script>
 		<script src="dumper.js"></script>
 		<script>
 			async function handleFile(entry) {
-				var bytes = entry.value;
-				var reader = new LittleEndianReader(bytes);
-				var metadata = new GlobalMetadata(reader);
-				window.metadata = metadata;
-				entry.metadata = metadata;
-				dump_images(entry);
+				try {
+					var [bytes, encryption] = await deobfuscate_global_metadata(entry.value);
+					if (encryption !== null) {
+						entry.value_decrypted = bytes;
+						entry.content.push("Metadata Encryption: " + encryption);
+						entry.content.push("==============================");
+					}
+					var reader = new LittleEndianReader(bytes);
+					var metadata = new GlobalMetadata(reader);
+					window.metadata = metadata;
+					entry.metadata = metadata;
+					dump_images(entry);
+				} catch (e) {
+        			entry.content.push(e);
+				}
 			}
 
 			async function handleEntry(entry) {
-				if (entry.type === "image") {
-					dump_imagedef(entry);
-				} else if (entry.type === "imagedef") {
-					dump_imagedef_namespace(entry);
-				} else if (entry.type === "typedef") {
-					dump_typedef(entry);
+				try {
+					if (entry.type === "image") {
+						dump_imagedef(entry);
+					} else if (entry.type === "imagedef") {
+						dump_imagedef_namespace(entry);
+					} else if (entry.type === "typedef") {
+						dump_typedef(entry);
+					}
+				} catch (e) {
+        			entry.content.push(e);
 				}
 			}
 		</script>
