@@ -177,7 +177,7 @@ function dump_typedef(entry) {
     writer.Write(`\n// Namespace: ${typeDef.namespace}\n`, "comment");
     if (config.DumpAttribute)
     {
-        WriteCustomAttribute(writer, imageDefinition, typeDef.customAttributeIndex, typeDef.token);
+        WriteCustomAttribute(writer, metadata, imageDefinition, typeDef.customAttributeIndex, typeDef.token);
     }
     if (config.DumpAttribute && (typeDef.flags & TYPE_ATTRIBUTE_SERIALIZABLE) != 0) {
         writer.Write("[");
@@ -243,7 +243,7 @@ function dump_typedef(entry) {
             var isConst = false;
             if (config.DumpAttribute)
             {
-                WriteCustomAttribute(writer, imageDefinition, fieldDef.customAttributeIndex, fieldDef.token, "\t");
+                WriteCustomAttribute(writer, metadata, imageDefinition, fieldDef.customAttributeIndex, fieldDef.token, "\t");
             }
             writer.Write("\t");
             // var access = fieldType.attrs & FIELD_ATTRIBUTE_FIELD_ACCESS_MASK;
@@ -340,7 +340,7 @@ function dump_typedef(entry) {
             var propertyDef = metadata.propertyDefinitions[i];
             if (config.DumpAttribute)
             {
-                WriteCustomAttribute(writer, imageDefinition, propertyDef.customAttributeIndex, propertyDef.token, "\t");
+                WriteCustomAttribute(writer, metadata, imageDefinition, propertyDef.customAttributeIndex, propertyDef.token, "\t");
             }
             writer.Write("\t");
             if (propertyDef.get >= 0)
@@ -390,7 +390,7 @@ function dump_typedef(entry) {
             var isAbstract = (methodDef.flags & METHOD_ATTRIBUTE_ABSTRACT) != 0;
             if (config.DumpAttribute)
             {
-                WriteCustomAttribute(writer, imageDefinition, methodDef.customAttributeIndex, methodDef.token, "\t");
+                WriteCustomAttribute(writer, metadata, imageDefinition, methodDef.customAttributeIndex, methodDef.token, "\t");
             }
             // if (config.DumpMethodOffset)
             // {
@@ -936,7 +936,7 @@ function WriteTypeName(writer, metadata, typeIndex) {
     }
 }
 
-function WriteCustomAttribute(writer, /*Il2CppImageDefinition*/ imageDef, /*int*/ customAttributeIndex, /*uint*/ token, /*string*/ padding = "")
+function WriteCustomAttribute(writer, metadata, /*Il2CppImageDefinition*/ imageDef, /*int*/ customAttributeIndex, /*uint*/ token, /*string*/ padding = "")
 {
     if (metadata.header.version < 21)
         return "";
